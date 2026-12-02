@@ -1,0 +1,20 @@
+{
+  "rewrites": [
+    {
+      "source": "/akashganga",
+      "destination": "/akashganga/index.html"
+    },
+    {
+      "source": "/akashganga/",
+      "destination": "/akashganga/index.html"
+    },
+    {
+      "source": "/kohinoor",
+      "destination": "/kohinoor/index.html"
+    },
+    {
+      "source": "/kohinoor/",
+      "destination": "/kohinoor/index.html"
+    }
+  ]
+}

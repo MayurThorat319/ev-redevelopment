@@ -1,0 +1,539 @@
+/* Main Container */
+.commMemberContainer,
+.aboutContainer {
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+  justify-content: center;
+  align-items: center;
+  padding-top: 0vh;
+}
+
+.membersContainer {
+  position: relative;
+  width: 95%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1vw;
+  margin: 2vh auto;
+  padding: 0 1rem;
+}
+
+/* Navigation Buttons */
+.navButton {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #1a1a1a;
+  padding: 0.5rem;
+  user-select: none;
+  transition: all 0.3s ease;
+  z-index: 2;
+  min-width: 40px;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.navButton:hover {
+  transform: scale(1.1);
+  color: #007bff;
+}
+
+/* Video Gallery - Horizontal Scroll */
+.videoGallery {
+  display: flex;
+  gap: 2vw;
+  margin: 2vh 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 1rem 0;
+  width: 100%;
+  scroll-snap-type: x mandatory;
+}
+
+.videoGallery::-webkit-scrollbar {
+  display: none;
+}
+
+/* PDF Card */
+.pdfCard {
+  flex: 0 0 auto;
+  width: 280px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  scroll-snap-align: start;
+}
+
+.pdfCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+/* PDF Container */
+.pdfContainer {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* PDF Preview */
+.pdfPreview {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  overflow: hidden;
+  background: #f8f9fa;
+}
+
+.embeddedPdf {
+  width: 100%;
+  height: 100%;
+  border: none;
+  pointer-events: none;
+}
+
+.pdfOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.pdfPreview:hover .pdfOverlay {
+  opacity: 1;
+}
+
+.viewButton {
+  padding: 0.5rem 1rem;
+  background: #007bff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.viewButton:hover {
+  background: #0056b3;
+  transform: translateY(-1px);
+}
+
+/* PDF Info Section */
+.pdfInfo {
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.pdfName {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #333;
+  line-height: 1.3;
+  word-wrap: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex-grow: 1;
+}
+
+.pdfActions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.downloadBtn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.downloadBtn:hover {
+  background: #f8f9fa;
+  transform: scale(1.1);
+}
+
+/* PDF Modal - SMALLER SIZE */
+.pdfModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1rem;
+}
+
+.pdfModalContent {
+  position: relative;
+  width: 90%; /* Smaller width */
+  height: 80%; /* Smaller height */
+  max-width: 1000px; /* Maximum size */
+  max-height: 700px; /* Maximum size */
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.pdfCloseBtn {
+  position: absolute;
+  top: 1.5rem;
+  right: 0.8rem;
+  background: #dc3545;
+  color: white;
+  border: none;
+  border-radius: 30%;
+  width: 30px; /* Smaller close button */
+  height: 30px;
+  cursor: pointer;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+}
+
+.pdfCloseBtn:hover {
+  background: #c82333;
+  transform: scale(1.1);
+}
+
+.pdfHeader {
+  padding: 0.8rem;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.pdfHeader h3 {
+  margin: 0;
+  font-size: clamp(0.9rem, 3vw, 1.1rem);
+  color: #333;
+  text-align: center;
+  word-wrap: break-word;
+}
+
+.pdfViewerContainer {
+  flex: 1;
+  padding: 0.8rem; /* Smaller padding */
+  background: #f8f9fa;
+}
+
+.fullPdfViewer {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 6px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.1);
+}
+
+.pdfModalActions {
+  padding: 0.8rem;
+  background: #f8f9fa;
+  border-top: 1px solid #dee2e6;
+  display: flex;
+  gap: 0.8rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.pdfActionButton {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  min-height: 35px;
+}
+
+.pdfActionButton:first-child {
+  background: #007bff;
+  color: white;
+}
+
+.pdfActionButton:first-child:hover {
+  background: #0056b3;
+}
+
+.pdfActionButton:last-child {
+  background: #6c757d;
+  color: white;
+}
+
+.pdfActionButton:last-child:hover {
+  background: #545b62;
+}
+
+/* ========== RESPONSIVE DESIGN ========== */
+
+/* Desktop */
+@media screen and (min-width: 1025px) {
+  .pdfCard {
+    width: 300px;
+  }
+  
+  .videoGallery {
+    gap: 1.5vw;
+  }
+}
+
+/* Tablets */
+@media screen and (min-width: 769px) and (max-width: 1024px) {
+  .pdfCard {
+    width: 280px;
+  }
+  
+  .videoGallery {
+    gap: 2vw;
+  }
+  
+  .navButton {
+    font-size: 2.5rem;
+  }
+
+  /* Smaller modal on tablets */
+  .pdfModalContent {
+    width: 92%;
+    height: 82%;
+    max-width: 900px;
+    max-height: 650px;
+  }
+}
+
+/* Mobile */
+@media screen and (max-width: 768px) {
+  .membersContainer {
+    width: 100%;
+    gap: 2vw;
+    padding: 0 0.5rem;
+  }
+
+  .navButton {
+    font-size: 2rem;
+    padding: 0.4rem;
+    min-width: 36px;
+    min-height: 36px;
+    display: flex;
+  }
+
+  .videoGallery {
+    gap: 3vw;
+    padding: 0.5rem 0;
+    scroll-snap-type: x mandatory;
+  }
+
+  .pdfCard {
+    width: 85vw;
+    max-width: 280px;
+    margin: 0 1vw;
+  }
+
+  .pdfPreview {
+    height: 140px;
+  }
+
+  .pdfInfo {
+    padding: 0.6rem;
+  }
+
+  .pdfName {
+    font-size: 0.8rem;
+  }
+
+  .viewButton {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.75rem;
+  }
+
+  /* Smaller modal on mobile */
+  .pdfModalOverlay {
+    padding: 0.5rem;
+  }
+
+  .pdfModalContent {
+    width: 95%;
+    height: 85%;
+    max-width: none;
+    max-height: none;
+    border-radius: 8px;
+  }
+
+  .pdfCloseBtn {
+    width: 30px;
+    height: 30px;
+    font-size: 0.9rem;
+    top: 1.3rem;
+    right: 0.5rem;
+  }
+
+  .pdfHeader {
+    padding: 0.6rem;
+  }
+
+  .pdfViewerContainer {
+    padding: 0.5rem;
+  }
+
+  .pdfModalActions {
+    padding: 0.6rem;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pdfActionButton {
+    width: 100%;
+    max-width: 200px;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.8rem;
+  }
+}
+
+/* Small Mobile */
+@media screen and (max-width: 480px) {
+  .membersContainer {
+    gap: 1vw;
+  }
+
+  .navButton {
+    font-size: 1.8rem;
+    padding: 0.3rem;
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  .pdfCard {
+    width: 90vw;
+    max-width: 260px;
+  }
+
+  .pdfPreview {
+    height: 120px;
+  }
+
+  .pdfInfo {
+    padding: 0.5rem;
+  }
+
+  .pdfName {
+    font-size: 0.75rem;
+  }
+
+  .viewButton {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.7rem;
+  }
+
+  .downloadBtn {
+    font-size: 1.1rem;
+  }
+
+  /* Even smaller modal on small mobile */
+  .pdfModalOverlay {
+    padding: 0.3rem;
+  }
+
+  .pdfModalContent {
+    width: 98%;
+    height: 90%;
+    border-radius: 6px;
+  }
+
+  .pdfCloseBtn {
+    width: 25px;
+    height: 25px;
+    font-size: 0.8rem;
+    top: 1.4rem;
+    right: 1.2rem;
+  }
+
+  .pdfHeader {
+    padding: 0.5rem;
+  }
+
+  .pdfViewerContainer {
+    padding: 0.3rem;
+  }
+
+  .pdfModalActions {
+    padding: 0.5rem;
+  }
+
+  .pdfActionButton {
+    font-size: 0.7rem;
+    padding: 0.3rem 0.6rem;
+    min-height: 32px;
+  }
+}
+
+/* Extra Small Mobile */
+@media screen and (max-width: 360px) {
+  .pdfModalContent {
+    width: 99%;
+    height: 92%;
+    border-radius: 4px;
+  }
+
+  .pdfCloseBtn {
+    width: 22px;
+    height: 22px;
+    font-size: 0.7rem;
+  }
+}
+
+/* Touch device improvements */
+@media (hover: none) and (pointer: coarse) {
+  .pdfOverlay {
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.6);
+  }
+  
+  .navButton {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  
+  .viewButton {
+    min-height: 44px;
+  }
+}
+
+/* Ensure arrows are always visible on mobile */
+@media screen and (max-width: 768px) {
+  .navButton {
+    display: flex !important;
+  }
+}
+
