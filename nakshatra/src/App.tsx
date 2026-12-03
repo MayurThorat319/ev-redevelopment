@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
 
 const photos = [
   { src: "/nakshatra/images/Capitol_mobile.png", label: "Front elevation" },
-  { src: "/nakshatra/images/carousel_1.png", label: "Tower perspective" },
+  { src: "/nakshatra/images/carousel-1.png", label: "Tower perspective" },
   { src: "/nakshatra/images/carousel_2.png", label: "Podium and street frontage" },
 ];
 const proposedPhotos = photos;
@@ -144,6 +144,118 @@ function Brand({ light = false }: { light?: boolean }) {
   );
 }
 
+function useScrollMotion(root: React.RefObject<HTMLDivElement | null>, locked: boolean) {
+  const lockedRef = useRef(locked);
+  useEffect(() => { lockedRef.current = locked; }, [locked]);
+
+  useEffect(() => {
+    const site = root.current;
+    if (!site) return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let dispose = () => {};
+
+    const setup = () => {
+      dispose();
+      if (preference.matches) return;
+      const targets = Array.from(site.querySelectorAll<HTMLElement>("[data-reveal]"));
+      let observer: IntersectionObserver | undefined;
+      let resetObserver: IntersectionObserver | undefined;
+      if ("IntersectionObserver" in window) {
+        observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-revealed");
+
+          }
+        }, { threshold: 0 });
+        resetObserver = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting && !entry.target.contains(document.activeElement)) {
+              entry.target.classList.remove("is-revealed");
+            }
+          }
+        }, { threshold: 0, rootMargin: "60px 0px 60px 0px" });
+        site.classList.add("motion-ready");
+        targets.forEach((element) => {
+          observer?.observe(element);
+          resetObserver?.observe(element);
+        });
+      }
+
+      let frame = 0;
+      let target = window.scrollY;
+      let current = target;
+      let previous = 0;
+      const clamp = (value: number) => Math.max(0, Math.min(value, document.documentElement.scrollHeight - window.innerHeight));
+      const stop = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        previous = 0;
+        current = target = window.scrollY;
+      };
+      const tick = (time: number) => {
+        if (lockedRef.current || document.body.style.overflow === "hidden") { stop(); return; }
+        const dt = previous ? Math.min(time - previous, 50) : 16.7;
+        previous = time;
+        target = clamp(target);
+        current += (target - current) * (1 - Math.exp(-dt / 105));
+        if (Math.abs(target - current) < 0.7) {
+          window.scrollTo({ top: target, behavior: "instant" });
+          stop();
+          return;
+        }
+        window.scrollTo({ top: current, behavior: "instant" });
+        frame = requestAnimationFrame(tick);
+      };
+      const wheel = (event: WheelEvent) => {
+        if (event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey || event.shiftKey || lockedRef.current || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+        if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+        const node = event.target instanceof Element ? event.target : null;
+        if (node?.closest(".modal-backdrop, input, textarea, select, [contenteditable], iframe")) return;
+        for (let el = node; el && el !== site; el = el.parentElement) {
+          if (el instanceof HTMLElement && el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return;
+        }
+        const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1);
+        if (!delta) return;
+        event.preventDefault();
+        if (!frame) current = target = window.scrollY;
+        target = clamp(target + delta);
+        if (!frame) frame = requestAnimationFrame(tick);
+      };
+      const focus = (event: FocusEvent) => {
+        if (!(event.target instanceof Element)) return;
+        let element = event.target.closest("[data-reveal]");
+        while (element) {
+          element.classList.add("is-revealed");
+          element = element.parentElement?.closest("[data-reveal]") ?? null;
+        }
+      };
+      window.addEventListener("wheel", wheel, { passive: false });
+      window.addEventListener("keydown", stop);
+      window.addEventListener("pointerdown", stop);
+      window.addEventListener("touchstart", stop, { passive: true });
+      window.addEventListener("hashchange", stop);
+      site.addEventListener("focusin", focus);
+      dispose = () => {
+        stop();
+        observer?.disconnect();
+        resetObserver?.disconnect();
+        site.classList.remove("motion-ready");
+        targets.forEach((element) => element.classList.remove("is-revealed"));
+        window.removeEventListener("wheel", wheel);
+        window.removeEventListener("keydown", stop);
+        window.removeEventListener("pointerdown", stop);
+        window.removeEventListener("touchstart", stop);
+        window.removeEventListener("hashchange", stop);
+        site.removeEventListener("focusin", focus);
+      };
+    };
+    setup();
+    preference.addEventListener("change", setup);
+    return () => { preference.removeEventListener("change", setup); dispose(); };
+  }, [root]);
+}
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -158,6 +270,8 @@ function App() {
   };
   const [lightbox, setLightbox] = useState<number | null>(null);
   const photo = photos[activePhoto];
+  const siteRef = useRef<HTMLDivElement>(null);
+  useScrollMotion(siteRef, lightbox !== null || menuOpen);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -196,7 +310,7 @@ function App() {
     ["Location", "location"],
   ];
   return (
-    <div className="site" id="home">
+    <div className="site" id="home" ref={siteRef}>
       <header className="site-header">
         <div className="header-inner container">
           <Brand />
@@ -245,13 +359,13 @@ function App() {
         <section className="hero-shell" aria-labelledby="hero-title">
           <div className="hero-section hero-static">
             <div
-              className="hero-background"
+              className="hero-background" data-reveal="image"
               role="img"
               aria-label="Architectural vision for the Nakshatra redevelopment"
             />
             <div className="hero-tint" />
             <div className="hero-inner container">
-              <div className="hero-content">
+              <div className="hero-content" data-reveal="hero">
                 <span className="eyebrow hero-eyebrow">NAKSHATRA REDEVELOPMENT</span>
                 <h1 id="hero-title">
                   <span className="hero-heading-desktop">
@@ -291,7 +405,7 @@ function App() {
 
         <section id="about" className="about-section section-pad">
           <div className="container about-grid">
-            <div className="about-copy">
+            <div className="about-copy" data-reveal="text">
               <span className="section-kicker" />
               <span className="eyebrow">OUR VISION</span>
               <h2>A Vision Beyond Rebuilding</h2>
@@ -311,7 +425,7 @@ function App() {
                 while evolving with the aspirations of modern living.
               </p>
               <div className="value-row">
-                <div className="value">
+                <div className="value" data-reveal="card">
                   <span className="value-icon">
                     <Icon name="gem" size={24} />
                   </span>
@@ -321,7 +435,7 @@ function App() {
                     Design
                   </strong>
                 </div>
-                <div className="value">
+                <div className="value" data-reveal="card">
                   <span className="value-icon">
                     <Icon name="leaf" size={24} />
                   </span>
@@ -331,7 +445,7 @@ function App() {
                     Planning
                   </strong>
                 </div>
-                <div className="value">
+                <div className="value" data-reveal="card">
                   <span className="value-icon">
                     <Icon name="home" size={24} />
                   </span>
@@ -343,15 +457,15 @@ function App() {
                 </div>
               </div>
             </div>
-            <div className="about-visual"><img src={photos[1].src} alt="Nakshatra tower perspective" loading="lazy" /></div>
+            <div className="about-visual" data-reveal="image"><img src={photos[1].src} alt="Nakshatra tower perspective" loading="lazy" /></div>
           </div>
         </section>
 
         <section id="gallery" className="gallery-section section-pad">
           <div className="container">
             <div className="existing-gallery">
-              <span className="eyebrow">ARCHITECTURAL GALLERY</span>
-              <div className="section-heading-line">
+              <span className="eyebrow" data-reveal="text">ARCHITECTURAL GALLERY</span>
+              <div className="section-heading-line" data-reveal="text">
                 <div>
                   <h2>A New Perspective</h2>
                   <p>
@@ -366,6 +480,7 @@ function App() {
                 {photos.map((item, i) => (
                   <button
                     className={`gallery-card ${i === activePhoto ? "selected" : ""}`}
+                    data-reveal="card"
                     type="button"
                     key={item.src}
                     onClick={() => {
@@ -386,7 +501,7 @@ function App() {
                   </button>
                 ))}
               </div>
-              <div className="gallery-caption">
+              <div className="gallery-caption" data-reveal="text">
                 <span>{photo.label}</span>
                 {/* <span>
                   {String(activePhoto + 1).padStart(2, "0")} /{" "}
@@ -399,7 +514,7 @@ function App() {
 
         <section className="vision-banner" aria-labelledby="vision-heading">
             <div className="container">
-              <div className="vision-copy">
+              <div className="vision-copy" data-reveal="text">
                 <span className="eyebrow">THE NEXT CHAPTER</span>
                 <h2 id="vision-heading">Proposed Redevelopment</h2>
                 <p>
@@ -407,7 +522,7 @@ function App() {
                 </p>
               </div>
               <div
-                className="vision-slider slider-card"
+                className="vision-slider slider-card" data-reveal="image"
                 aria-roledescription="carousel"
                 aria-label="Proposed redevelopment photos"
               >
@@ -468,7 +583,7 @@ function App() {
 
         <section className="info-section section-pad">
           <div className="container info-grid">
-            <div className="info-column" id="documents">
+            <div className="info-column" data-reveal="card" id="documents">
               <span className="eyebrow">PROJECT INFORMATION</span>
               <h2>Documents</h2>
               <p>Official project documents have not yet been supplied.</p>
@@ -497,7 +612,7 @@ function App() {
                 ))}
               </div>
             </div>
-            <div className="info-column" id="location">
+            <div className="info-column" data-reveal="card" id="location">
               <span className="eyebrow">FIND US</span>
               <h2>Location</h2>
               <span className="map-note">
@@ -526,7 +641,7 @@ function App() {
                 </a>
               </div>
             </div>
-            <div className="info-column" id="contact">
+            <div className="info-column" data-reveal="card" id="contact">
               <span className="eyebrow">WE'RE HERE TO HELP</span>
               <h2>Get in Touch</h2>
               <p>
