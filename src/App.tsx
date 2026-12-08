@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import { useScrollMotion } from "../shared/useScrollMotion";
+import "../shared/scroll-motion.css";
 
 const base = import.meta.env.BASE_URL;
 const image = (name: string) => `${base}images/${name}`;
@@ -71,6 +73,7 @@ function Brand() {
   );
 }
 function App() {
+  const siteRef = useRef<HTMLDivElement>(null);
   const [menu, setMenu] = useState(false);
   const [selected, setSelected] = useState<(typeof projects)[number] | null>(
     null,
@@ -81,12 +84,14 @@ function App() {
     if (selected) dialog.current?.showModal();
     else dialog.current?.close();
   }, [selected]);
+  useScrollMotion(siteRef, menu || selected !== null);
+
   const close = () => {
     setSelected(null);
     setPdf(false);
   };
   return (
-    <div id="top">
+    <div id="top" ref={siteRef}>
       <a className="skip" href="#main">
         Skip to content
       </a>
@@ -124,7 +129,7 @@ function App() {
             aria-label="Illustrative contemporary architecture"
           />
           <div className="wrap hero-inner">
-            <div className="hero-copy">
+            <div className="hero-copy" data-reveal="hero">
               <h1>
                 Architecture
                 <br />
@@ -143,10 +148,10 @@ function App() {
         </section>
         <section id="services" className="services section">
           <div className="wrap">
-            <h2 className="eyebrow centered">What we do</h2>
+            <h2 className="eyebrow centered" data-reveal="text">What we do</h2>
             <div className="service-grid">
               {services.map((s) => (
-                <article className="service" key={s.title}>
+                <article className="service" data-reveal="card" key={s.title}>
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -167,12 +172,12 @@ function App() {
         </section>
         <section id="projects" className="projects section">
           <div className="wrap">
-            <div className="section-head">
+            <div className="section-head" data-reveal="text">
               <h2 className="eyebrow">Re-Development Projects</h2>
             </div>
             <div id="project-grid" className="project-grid">
               {projects.map((p) => (
-                <a className="project" key={p.key} href={p.url}>
+                <a className="project" data-reveal="card" key={p.key} href={p.url}>
                   <div className="project-image">
                     <img
                       src={image(p.key)}
@@ -192,7 +197,7 @@ function App() {
           </div>
         </section>
        <section id="about" className="philosophy">
-  <div className="philosophy-copy">
+  <div className="philosophy-copy" data-reveal="text">
     <h2 className="eyebrow">Our philosophy</h2>
 
     <h3>
@@ -215,17 +220,17 @@ function App() {
   </div>
 
   <img
-    src={image("philosophy.webp")}
+    data-reveal="image" src={image("philosophy.webp")}
     alt="Illustrative calm, contemporary interior"
     loading="lazy"
   />
 </section>
         <section id="process" className="process section">
           <div className="wrap">
-            <h2 className="eyebrow centered">Our process</h2>
+            <h2 className="eyebrow centered" data-reveal="text">Our process</h2>
             <ol className="steps">
               {steps.map(([title, desc], i) => (
-                <li key={title}>
+                <li key={title} data-reveal="card">
                   <span className="step-number">0{i + 1}</span>
                   <h3>{title}</h3>
                   <p>{desc}</p>
@@ -235,7 +240,7 @@ function App() {
           </div>
         </section>
         <section className="statement">
-          <div className="statement-copy">
+          <div className="statement-copy" data-reveal="text">
             <span className="quote" aria-hidden="true">
               “
             </span>
@@ -248,12 +253,12 @@ function App() {
             </div>
           </div>
           <img
-            src={image("detail.webp")}
+            data-reveal="image" src={image("detail.webp")}
             alt="Illustrative contemporary interior detail"
             loading="lazy"
           />
         </section>
-        <section id="contact" className="contact wrap">
+        <section id="contact" className="contact wrap" data-reveal="text">
           <h2>
             Let’s create something
             <br /> extraordinary together.

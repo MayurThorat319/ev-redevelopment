@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
+import { useScrollMotion } from "../../shared/useScrollMotion";
+import "../../shared/scroll-motion.css";
 
 const photos = [
   { src: "/akashganga/images/existing-1.jpeg", label: "" },
@@ -162,6 +164,7 @@ function Brand({ light = false }: { light?: boolean }) {
 }
 
 function App() {
+  const siteRef = useRef<HTMLDivElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showDesktopNav, setShowDesktopNav] = useState(false);
 
@@ -219,6 +222,8 @@ function App() {
     };
   }, [lightbox]);
 
+  useScrollMotion(siteRef, menuOpen || lightbox !== null);
+
   const nav = [
     ["Home", "home"],
     ["About", "about"],
@@ -227,7 +232,7 @@ function App() {
     ["Location", "location"],
   ];
   return (
-    <div className="site" id="home">
+    <div className="site" id="home" ref={siteRef}>
       <header className={`site-header ${showDesktopNav ? "site-header-visible" : ""}`}>
         <div className="header-inner container">
           <Brand />
@@ -280,13 +285,13 @@ function App() {
         <section className="hero-shell" aria-labelledby="hero-title">
           <div className="hero-section hero-static">
             <div
-              className="hero-background"
+              className="hero-background" data-reveal="image"
               role="img"
               aria-label="Architectural vision for the Akashganga redevelopment"
             />
             <div className="hero-tint" />
             <div className="hero-inner container">
-              <div className="hero-content">
+              <div className="hero-content" data-reveal="hero">
                 {/* <span className="eyebrow hero-eyebrow">
                   AKASHGANGA REDEVELOPMENT
                 </span> */}
@@ -328,7 +333,7 @@ function App() {
 
         <section id="about" className="about-section section-pad">
           <div className="container about-grid">
-            <div className="about-copy">
+            <div className="about-copy" data-reveal="text">
               <span className="section-kicker" />
               <span className="eyebrow">OUR VISION</span>
               <h2>A Vision Beyond Rebuilding</h2>
@@ -348,7 +353,7 @@ function App() {
                 while evolving with the aspirations of modern living.
               </p>
               <div className="value-row">
-                <div className="value">
+                <div className="value" data-reveal="card">
                   <span className="value-icon">
                     <Icon name="gem" size={24} />
                   </span>
@@ -358,7 +363,7 @@ function App() {
                     Design
                   </strong>
                 </div>
-                <div className="value">
+                <div className="value" data-reveal="card">
                   <span className="value-icon">
                     <Icon name="leaf" size={24} />
                   </span>
@@ -368,7 +373,7 @@ function App() {
                     Sustainable
                   </strong>
                 </div>
-                <div className="value">
+                <div className="value" data-reveal="card">
                   <span className="value-icon">
                     <Icon name="home" size={24} />
                   </span>
@@ -381,8 +386,8 @@ function App() {
               </div>
             </div>
             <div id="gallery" className="existing-gallery">
-              <span className="eyebrow">A LOOK AT THE PRESENT</span>
-              <div className="section-heading-line">
+              <span className="eyebrow" data-reveal="text">A LOOK AT THE PRESENT</span>
+              <div className="section-heading-line" data-reveal="text">
                 <div>
                   <h2>Where Every Story Begins</h2>
                   <p>
@@ -397,7 +402,7 @@ function App() {
               >
                 {photos.map((item, i) => (
                   <button
-                    className={`gallery-card ${i === activePhoto ? "selected" : ""}`}
+                    className={`gallery-card ${i === activePhoto ? "selected" : ""}`} data-reveal="card"
                     type="button"
                     key={item.src}
                     onClick={() => {
@@ -417,7 +422,7 @@ function App() {
                   </button>
                 ))}
               </div>
-              <div className="gallery-caption">
+              <div className="gallery-caption" data-reveal="text">
                 <span>{photo.label}</span>
                 {/* <span>
                   {String(activePhoto + 1).padStart(2, "0")} /{" "}
@@ -430,7 +435,7 @@ function App() {
 
         <section className="vision-banner" aria-labelledby="vision-heading">
             <div className="container">
-              <div className="vision-copy">
+              <div className="vision-copy" data-reveal="text">
                 <span className="eyebrow">THE NEXT CHAPTER</span>
                 <h2 id="vision-heading">Proposed Redevelopment</h2>
                 <p>
@@ -439,7 +444,7 @@ function App() {
                 </p>
               </div>
               <div
-                className="vision-slider slider-card"
+                className="vision-slider slider-card" data-reveal="image"
                 aria-roledescription="carousel"
                 aria-label="Proposed redevelopment photos"
               >
@@ -500,7 +505,7 @@ function App() {
 
         <section className="info-section section-pad">
           <div className="container info-grid">
-            <div className="info-column" id="documents">
+            <div className="info-column" data-reveal="card" id="documents">
               <span className="eyebrow">PROJECT INFORMATION</span>
               <h2>Documents</h2>
               <p>Access the available official project documents.</p>
@@ -529,7 +534,7 @@ function App() {
                 ))}
               </div>
             </div>
-            <div className="info-column" id="location">
+            <div className="info-column" data-reveal="card" id="location">
               <span className="eyebrow">FIND US</span>
               <h2>Location</h2>
               <span className="map-note">
@@ -558,7 +563,7 @@ function App() {
                 </a>
               </div>
             </div>
-            <div className="info-column" id="contact">
+            <div className="info-column" data-reveal="card" id="contact">
               <span className="eyebrow">WE'RE HERE TO HELP</span>
               <h2>Get in Touch</h2>
               <p>
